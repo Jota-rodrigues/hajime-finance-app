@@ -1,0 +1,4 @@
+import { NextResponse } from 'next/server';
+export const revalidate=1800;
+async function bcb(code:string){const r=await fetch(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${code}/dados?formato=json`,{next:{revalidate:1800}});const j=await r.json();const x=j?.at(-1);return x?{value:String(x.valor).replace('.',','),date:x.data}:null;}
+export async function GET(){const out:any={};try{out.selic=await bcb('432')}catch{}try{out.ipca=await bcb('433')}catch{}try{out.dolar=await bcb('1')}catch{}try{out.cdi=await bcb('12')}catch{}try{const r=await fetch('https://brapi.dev/api/quote/^BVSP',{next:{revalidate:1800}});const j=await r.json();const q=j.results?.[0];out.ibovespa=q?{value:new Intl.NumberFormat('pt-BR').format(q.regularMarketPrice),date:new Date().toLocaleDateString('pt-BR')}:null}catch{}return NextResponse.json(out);}
